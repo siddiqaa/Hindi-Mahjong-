@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahjong Solitaire — महाजोंग</title>
+  
+  <!-- Premium Traditional Devanagari and Serif Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Serif+Devanagari:wght@400;500;700;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       COLOR VARIABLES & CORE SYSTEM
+       Traditional imperial palette: Felt Green, Bone Ivory, Jade Back, Vermillion
+       ========================================================================= */
+    :root {
+      --felt-light: #163622;
+      --felt-dark: #08170e;
+      --gold: #dfb356;
+      --gold-dim: #ac8434;
+      --vermillion: #b52c16;
+      --vermillion-deep: #7c1a0c;
+      --jade-dark: #122c19;
+      --jade-mid: #1d4d2b;
+      --jade-light: #307544;
+      --ivory-top: #fffefb;
+      --ivory-base: #ebdcb9;
+      --ink-dark: #14110e;
+      --ink-soft: #383129;
+      --blue-indigo: #163c66;
+      --gold-glow: rgba(223, 179, 86, 0.4);
+      --tile-shadow: rgba(8, 6, 4, 0.45);
+
+      /* Suit-based tints */
+      --suit-dot: #e6f2ff;
+      --suit-bam: #e6ffe6;
+      --suit-char: #fff5e6;
+      --suit-wind: #f0f0f5;
+      --suit-dragon: #ffefef;
+      --suit-bonus: #fff9e6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--felt-dark);
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background-color: var(--felt-dark);
+      background: radial-gradient(circle at 50% 45%, var(--felt-light) 0%, var(--felt-dark) 100%);
+      color: var(--ivory-top);
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        background: var(--felt-dark) !important;
+      }
+      body::before {
+        display: none !important;
+      }
+    }
+
+    /* Elegant velvet fabric texturing overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(235, 226, 200, 0.015) 0px, rgba(235, 226, 200, 0.015) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(235, 226, 200, 0.015) 0px, rgba(235, 226, 200, 0.015) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Traditional imperial golden border frame */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 12px;
+      border: 1px solid rgba(223, 179, 86, 0.22);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Traditional Chinese Brass Corner Brackets */
+    .frame-corner {
+      position: fixed;
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--gold);
+      opacity: 0.6;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .frame-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+    .frame-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+    .frame-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+    .frame-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+    /* Main container Layout */
+    .app {
+      position: relative;
+      z-index: 4;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 32px 18px;
+    }
+
+    /* =========================================================================
+       LUXURY HEADER & STATS
+       Antique dark lacquer backplate with gold engraving typography
+       ========================================================================= */
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(223, 179, 86, 0.18);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-block {
+      text-align: center;
+    }
+
+    .title-cn {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-weight: 900;
+      font-size: 38px;
+      color: var(--gold);
+      letter-spacing: 8px;
+      line-height: 1;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 0 12px rgba(223, 179, 86, 0.3);
+    }
+
+    .title-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ivory-base);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      margin-top: 5px;
+      opacity: 0.85;
+    }
+
+    /* Elegant Stats Display Cards */
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px;
+      position: relative;
+    }
+
+    .stat + .stat::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 24px;
+      width: 1px;
+      background: rgba(223, 179, 86, 0.25);
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.8;
+    }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--ivory-top);
+      line-height: 1.1;
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+    .stat-value.active {
+      color: #ffcc00;
+      text-shadow: 0 0 10px rgba(255, 204, 0, 0.4), 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .header-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Elegant Gilded Chinese Buttons */
+    button.btn {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(223, 179, 86, 0.35);
+      color: var(--ivory-base);
+      padding: 6px 14px;
+      cursor: pointer;
+      border-radius: 3px;
+      letter-spacing: 1px;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    button.btn:hover {
+      background: var(--gold);
+      color: var(--felt-dark);
+      border-color: var(--gold);
+      box-shadow: 0 4px 10px rgba(223, 179, 86, 0.3);
+      transform: translateY(-1px);
+    }
+
+    button.btn:active {
+      transform: translateY(1px);
+    }
+
+    button.btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--felt-dark);
+      font-weight: 600;
+    }
+    button.btn.active:hover {
+      background: var(--gold);
+      color: var(--felt-dark);
+    }
+
+    button.btn.primary {
+      background: var(--vermillion);
+      border-color: var(--vermillion);
+      color: var(--ivory-top);
+    }
+    button.btn.primary:hover {
+      background: var(--vermillion-deep);
+      border-color: var(--vermillion-deep);
+      box-shadow: 0 4px 12px rgba(181, 44, 22, 0.4);
+    }
+
+    button.btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    /* =========================================================================
+       BOARD & TABLETOP CONTAINER
+       ========================================================================= */
+    .board-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .board {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(1);
+      will-change: transform;
+    }
+
+    /* =========================================================================
+       THE MASTERPIECE TILE DESIGN
+       Robust design for mobile: solid backgrounds to prevent transparency bugs.
+       ========================================================================= */
+    .tile {
+      position: absolute;
+      background: var(--jade-dark) !important;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.5);
+      opacity: 1 !important;
+      visibility: visible !important;
+      transition: box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease;
+    }
+
+    /* Traditional Layered "Sandwich" aesthetic: Jade base, Ivory face */
+    .tile.layer-0, .tile.layer-1 { background: var(--jade-dark) !important; }
+    .tile.layer-2, .tile.layer-3 { background: var(--vermillion-deep) !important; }
+    .tile.layer-4 { background: var(--gold-dim) !important; }
+
+    .tile.free { cursor: pointer; }
+    .tile.blocked { cursor: not-allowed; }
+
+    /* The functional surface containing the glyph designs */
+    .tile-face {
+      position: absolute;
+      top: 0; left: 0;
+      right: 4px; bottom: 6px; /* Expose base color on right/bottom */
+      background: linear-gradient(135deg, var(--ivory-top) 0%, #f9f6ef 100%) !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      line-height: 1;
+      border-radius: 3px 1px 1px 3px;
+      pointer-events: none;
+      box-shadow: 
+        inset -1px -1px 2px rgba(0,0,0,0.08), 
+        inset 1px 1px 1px rgba(255,255,255,0.9);
+    }
+
+    /* Traditional Suit-Based Face Tinting - subtle elegant gradients */
+    .tile-face.suit-dot    { background: linear-gradient(135deg, var(--ivory-top) 0%, var(--suit-dot) 100%) !important; }
+    .tile-face.suit-bam    { background: linear-gradient(135deg, var(--ivory-top) 0%, var(--suit-bam) 100%) !important; }
+    .tile-face.suit-char   { background: linear-gradient(135deg, var(--ivory-top) 0%, var(--suit-char) 100%) !important; }
+    .tile-face.suit-wind   { background: linear-gradient(135deg, var(--ivory-top) 0%, var(--suit-wind) 100%) !important; }
+    .tile-face.suit-dragon { background: linear-gradient(135deg, var(--ivory-top) 0%, var(--suit-dragon) 100%) !important; }
+    .tile-face.suit-flower, 
+    .tile-face.suit-season { background: linear-gradient(135deg, var(--ivory-top) 0%, var(--suit-bonus) 100%) !important; }
+
+    .tile-glyph {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #000000;
+      text-shadow: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Color styles matching the rich calligraphic ink tradition */
+    .tile-glyph.red { color: var(--vermillion); }
+    .tile-glyph.green { color: var(--jade-mid); }
+    .tile-glyph.blue { color: var(--blue-indigo); }
+    .tile-glyph.gold { color: var(--gold-dim); }
+
+    .tile-glyph {
+      text-shadow: -0.5px -0.5px 0.5px rgba(0, 0, 0, 0.35), 0.5px 0.5px 0.5px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Special Character split styling */
+    .tile-char-num {
+      font-size: 19px;
+      color: var(--ink-soft);
+      font-weight: 700;
+      line-height: 0.9;
+      text-shadow: -0.5px -0.5px 0px rgba(0,0,0,0.15), 0.5px 0.5px 0px rgba(255,255,255,0.7);
+    }
+    .tile-char-wan {
+      font-size: 15px;
+      color: var(--vermillion);
+      font-weight: 900;
+      line-height: 0.9;
+      margin-top: 1px;
+      text-shadow: -0.5px -0.5px 0px rgba(0,0,0,0.25), 0.5px 0.5px 0px rgba(255,255,255,0.7);
+    }
+
+    /* Classic White Dragon geometry border style */
+    .tile-face.white-dragon::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 2px solid var(--blue-indigo);
+      border-radius: 2px;
+      box-shadow: inset 0 0 1px rgba(0,0,0,0.15);
+    }
+    .tile-face.white-dragon::after {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border: 1px dashed var(--blue-indigo);
+      opacity: 0.8;
+      border-radius: 1px;
+    }
+
+    .tile-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-top: 1px;
+      letter-spacing: 0.5px;
+      font-style: italic;
+      opacity: 0.85;
+    }
+
+    /* Subtle brighten for free tiles on hover */
+    .tile.free:not(.selected):hover {
+      filter: brightness(1.1);
+    }
+
+    /* Selection state: Highlight face and add glow */
+    .tile.selected .tile-face {
+      background: var(--gold-glow) !important;
+      box-shadow: inset 0 0 0 2px var(--gold);
+    }
+
+    .tile.selected {
+      box-shadow:
+        0 0 0 1px var(--gold),
+        0px 0px 20px var(--gold-glow),
+        2px 3px 8px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* Blocked Feedback */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .tile.blocked-shake {
+      animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both;
+      filter: grayscale(0.5) brightness(0.8);
+    }
+
+    /* Sparkling matching hint animations */
+    .tile.hint {
+      animation: hintGlow 1.2s ease-in-out infinite;
+    }
+
+    @keyframes hintGlow {
+      0%, 100% {
+        box-shadow: 
+          0 0 0 rgba(223, 179, 86, 0),
+          1px 1px 3px rgba(0,0,0,0.4);
+      }
+      50% {
+        box-shadow: 
+          0 0 25px var(--gold),
+          0 0 0 2px var(--gold),
+          0 4px 10px rgba(0,0,0,0.5);
+      }
+    }
+
+    /* Authentic disintegration on matching pairings */
+    .tile.removing {
+      animation: tileVanish 0.2s ease-out forwards;
+      pointer-events: none;
+      box-shadow: none !important;
+      transition: none !important;
+    }
+    .tile.removing::before {
+      display: none;
+    }
+
+    @keyframes tileVanish {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* =========================================================================
+       OVERLAYS, MODALS, SCALES
+       Beautiful Imperial lacquered scroll designs
+       ========================================================================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 10, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: radial-gradient(circle at top, #faf6eb 0%, #ebdcb9 100%);
+      color: var(--ink-dark);
+      padding: 40px 54px;
+      border: 2px solid var(--ink-dark);
+      position: relative;
+      max-width: 90vw;
+      border-radius: 4px;
+      box-shadow:
+        0 0 0 5px #ebdcb9,
+        0 0 0 6px var(--gold),
+        0 20px 50px rgba(0,0,0,0.85);
+    }
+
+    .modal-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--vermillion);
+      letter-spacing: 12px;
+      text-align: center;
+      margin-bottom: 2px;
+      text-shadow: 1px 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .modal-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(56, 49, 41, 0.15);
+      padding-bottom: 12px;
+    }
+
+    .modal-stats {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .final-score {
+      color: var(--vermillion);
+      font-size: 42px;
+      font-weight: 700;
+      text-shadow: 1px 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .score-breakdown {
+      width: 100%;
+      min-width: 280px;
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+      letter-spacing: 0.5px;
+      line-height: 1.8;
+      border-top: 1px dashed rgba(56, 49, 41, 0.2);
+      border-bottom: 1px dashed rgba(56, 49, 41, 0.2);
+      padding: 10px 0;
+    }
+
+    .score-breakdown .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+      color: var(--ink-dark);
+    }
+    
+    .score-breakdown .row.bonus span:last-child {
+      color: var(--vermillion-deep);
+      font-weight: 600;
+    }
+
+    .score-breakdown .row.totals {
+      display: block;
+      text-align: center;
+      color: var(--ink-soft);
+      font-weight: 500;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+
+    /* RED IMPERIAL SEAL STAMP */
+    .seal {
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 62px;
+      height: 62px;
+      background: var(--vermillion);
+      color: var(--ivory-top);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      text-align: center;
+      transform: rotate(-10deg);
+      border-radius: 4px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border: 2px dashed rgba(255,255,255,0.3);
+      letter-spacing: 1px;
+      z-index: 10;
+    }
+
+    /* RECENT HIGH-SCORE HISTORY LIST */
+    .history-block {
+      margin-top: 18px;
+      width: 100%;
+      min-width: 280px;
+      text-align: left;
+    }
+
+    .history-block .history-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--vermillion);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(181, 44, 22, 0.2);
+      font-weight: 600;
+    }
+
+    .history-list {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: 24px 18px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 4px 6px;
+      color: var(--ink-soft);
+      border-bottom: 1px dashed rgba(56, 49, 41, 0.1);
+    }
+    .history-row:last-child {
+      border-bottom: none;
+    }
+
+    .history-row.current {
+      background: rgba(181, 44, 22, 0.08);
+      border-left: 2px solid var(--vermillion);
+      padding-left: 4px;
+      color: var(--vermillion-deep);
+      font-weight: 600;
+    }
+
+    .history-rank {
+      color: var(--ink-soft);
+      opacity: 0.6;
+      font-size: 10px;
+    }
+
+    .history-row.current .history-rank {
+      color: var(--vermillion);
+      opacity: 1;
+    }
+
+    .history-outcome {
+      font-family: 'Noto Serif SC', serif;
+      color: var(--ink-soft);
+      opacity: 0.4;
+      text-align: center;
+    }
+    .history-outcome.won {
+      color: var(--vermillion);
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    .history-score {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .history-meta {
+      font-size: 10px;
+      color: var(--ink-soft);
+      opacity: 0.8;
+    }
+
+    .history-empty {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 14px;
+      color: var(--ink-soft);
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    /* INFO BOOKLET OVERLAY */
+    .info-modal {
+      padding: 36px 44px 28px;
+      width: 490px;
+      max-width: 95vw;
+      text-align: left;
+    }
+
+    .info-modal .modal-title,
+    .info-modal .modal-sub {
+      text-align: center;
+    }
+
+    .info-seal {
+      background: var(--ink-dark);
+    }
+
+    .info-body {
+      margin-top: 18px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .info-section {
+      margin-bottom: 20px;
+    }
+
+    .info-section-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--vermillion);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(181, 44, 22, 0.2);
+      font-weight: 600;
+    }
+
+    .info-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink-dark);
+    }
+    .info-text b {
+      color: var(--vermillion);
+      font-weight: 600;
+    }
+
+    .info-note {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+    }
+    .info-table tr {
+      border-bottom: 1px dashed rgba(56, 49, 41, 0.12);
+    }
+    .info-table tr:last-child {
+      border-bottom: none;
+    }
+    .info-table td {
+      padding: 5px 0;
+      color: var(--ink-dark);
+    }
+    .info-table .info-val {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--vermillion);
+    }
+
+    .info-glyph {
+      display: inline-block;
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 700;
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+      margin-right: 6px;
+      text-shadow: 0.5px 0.5px 0 rgba(255,255,255,0.7);
+    }
+    .info-glyph.red { color: var(--vermillion); }
+    .info-glyph.blue { color: var(--blue-indigo); }
+    .info-glyph.gold { color: var(--gold-dim); }
+
+    /* Custom high-end scrollbars */
+    .info-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .info-body::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.03);
+    }
+    .info-body::-webkit-scrollbar-thumb {
+      background: var(--gold-dim);
+      border-radius: 3px;
+    }
+
+    /* =========================================================================
+       TOAST ALERTS
+       ========================================================================= */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink-dark);
+      color: var(--ivory-top);
+      padding: 10px 22px;
+      border-radius: 3px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 15px;
+      letter-spacing: 1px;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 200;
+      border: 1px solid var(--gold);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       RESPONSIVENESS & SCALES
+       ========================================================================= */
+    @media (max-width: 720px) {
+      .app { padding: 10px 12px 6px; }
+      .board-wrap { padding: 0; }
+      header {
+        grid-template-columns: 1.2fr 0.8fr;
+        grid-template-rows: auto auto;
+        gap: 6px;
+        padding-bottom: 6px;
+      }
+      .title-block { 
+        grid-column: 1 / span 2;
+        grid-row: 1;
+        margin-bottom: 4px;
+      }
+      .title-cn { font-size: 28px; letter-spacing: 6px; }
+      .title-en { font-size: 10px; letter-spacing: 2px; }
+      .header-left {
+        grid-row: 2;
+        grid-column: 1;
+        justify-content: flex-start;
+        gap: 0;
+      }
+      .header-right {
+        grid-row: 2;
+        grid-column: 2;
+        justify-content: flex-end;
+        gap: 4px;
+      }
+      .stat { padding: 0 4px; }
+      .stat-value { font-size: 20px; }
+      .stat-label { font-size: 8px; letter-spacing: 0.5px; }
+      button.btn { padding: 5px 8px; font-size: 13px; letter-spacing: 0px; }
+      .modal { padding: 24px 20px; }
+      .modal-title { font-size: 26px; letter-spacing: 5px; }
+    }
+
+    @media (max-width: 420px) {
+      .stat { padding: 0 4px; }
+      .stat-value { font-size: 15px; }
+      button.btn { padding: 3px 6px; font-size: 11px; }
+      .header-right { gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Classical Brackets -->
+  <div class="frame-corner tl"></div>
+  <div class="frame-corner tr"></div>
+  <div class="frame-corner bl"></div>
+  <div class="frame-corner br"></div>
+
+  <!-- Main Game Workspace -->
+  <div class="app">
+    <header>
+      <div class="header-left">
+        <div class="stat">
+          <div class="stat-label">Tiles</div>
+          <div class="stat-value" id="stat-tiles">144</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Score</div>
+          <div class="stat-value" id="stat-score">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Time</div>
+          <div class="stat-value" id="stat-time">0:00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value" id="stat-combo">1×</div>
+        </div>
+      </div>
+
+      <div class="title-block">
+        <div class="title-cn">महाजोंग</div>
+        <div class="title-en">— Mahjong Solitaire —</div>
+      </div>
+
+      <div class="header-right">
+        <button class="btn" id="btn-test-voice">Test Voice</button>
+        <button class="btn" id="btn-hint">Hint</button>
+        <button class="btn" id="btn-info" title="How scoring works">Rules</button>
+        <button class="btn primary" id="btn-new">New Game</button>
+      </div>
+    </header>
+
+    <div class="board-wrap" id="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+
+  <!-- End Game Alert Overlay (Win / Lose) -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="seal" id="seal">福</div>
+      <div class="modal-title" id="modal-title">勝利</div>
+      <div class="modal-sub" id="modal-sub">Victory</div>
+      <div class="modal-stats" id="modal-stats"></div>
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-modal-new">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Book Overlay -->
+  <div class="overlay" id="info-overlay">
+    <div class="modal info-modal">
+      <div class="seal info-seal">ॐ</div>
+      <div class="modal-title">नियम</div>
+      <div class="modal-sub">Scoring & Rules</div>
+
+      <div class="info-body">
+        <div class="info-section">
+          <div class="info-section-title">Tile Target Values</div>
+          <table class="info-table">
+            <tr><td><span class="info-glyph">अ</span> Vowels / Consonants</td><td class="info-val">5</td></tr>
+            <tr><td><span class="info-glyph blue">ध</span> Dha / Na / Pa</td><td class="info-val">10</td></tr>
+            <tr><td><span class="info-glyph red">ब</span> Ba / Bha / Ma</td><td class="info-val">20</td></tr>
+            <tr><td><span class="info-glyph gold">य</span> Special Symbols</td><td class="info-val">50</td></tr>
+          </table>
+          <div class="info-note">Base value per tile. Each matched pair scores double (2x).</div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-section-title">Combo Multiplier Chain</div>
+          <div class="info-text">Match another pair within <b>5 seconds</b> to build your chain: ×2, ×3, ×4… Clicking blocked tiles, missing clicks, using Hints, or taking too long resets your combo chain back to ×1.</div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-section-title">Time Penalty</div>
+          <div class="info-text">Traditional wisdom values swift minds. Your final outcome score loses <b>1 point for each second</b> of play. The in-game meter displays accumulating matching points; final calculations are applied when the board finishes.</div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-section-title">Enlightenment Bonus</div>
+          <div class="info-text">Successfully clear all 144 tiles from the velvet table to receive an extra completion bonus: <b>+500 points</b>.</div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-section-title">Classic Hand Rules</div>
+          <div class="info-text">You can match identical tiles to remove them. Flowers can match any flower, and Seasons can match any season. A tile is free (selectable) ONLY if nothing sits directly above it AND at least one long edge (left or right side) is completely open.</div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-section-title">Recent Matches</div>
+          <div id="info-history"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn primary" id="btn-info-close">Return to Table</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Dynamic Game Engine -->
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
